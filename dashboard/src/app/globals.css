@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+
+  /* Threefold — Denshees-inspired semantic tokens (light) */
+  --color-border-default: #0a0a0a;
+  --color-text-primary: #0a0a0a;
+  --color-text-secondary: #525252;
+  --color-text-tertiary: #737373;
+  --color-surface-muted: #ffffff;
+  --color-surface-raised: #fafafa;
+  --color-surface-base: #000000;
+
+  /* spacing scale */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 24px;
+
+  /* radius / shadow / motion */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --shadow-1: 2px 2px 0 0 #0a0a0a;
+  --shadow-2: 4px 4px 0 0 #0a0a0a;
+  --motion-instant: 150ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Dark mode — legitimate inversion, WCAG AA contrast kept, hard-shadow flips to light */
+.dark {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+
+  --color-border-default: #27272a; /* zinc-800 — visible on zinc-950 */
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa; /* zinc-400 */
+  --color-text-tertiary: #71717a; /* zinc-500 */
+  --color-surface-muted: #18181b; /* zinc-900 */
+  --color-surface-raised: #09090b; /* zinc-950 */
+  --color-surface-base: #ffffff;
+
+  --shadow-1: 2px 2px 0 0 #fafafa;
+  --shadow-2: 4px 4px 0 0 #fafafa;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-default) var(--color-surface-raised);
+}
+
+html {
+  font-family: var(--font-dm-sans), DM Sans, DM Sans Fallback, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-dm-sans), DM Sans, DM Sans Fallback, system-ui, sans-serif;
+}
+
+/* Focus-visible — must be visible, testable, not hidden — adapts to theme */
+*:focus-visible {
+  outline: 2px solid var(--color-border-default);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.dark *:focus-visible {
+  outline-color: #fafafa;
+}
+
+/* Remove default focus when not visible */
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Scrollbar — boxxy, hard-border, no radius — matches 2px shadow / 1px border system */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-surface-raised);
+  border-left: 1px solid var(--color-border-default);
+  border-top: 1px solid var(--color-border-default);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-default);
+  border-radius: 0;
+  border: 1px solid var(--color-border-default);
+  /* hard edge, no softening */
+  box-shadow: none;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #000000;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #09090b;
+  border-color: #27272a;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-color: #27272a;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+::-webkit-scrollbar-corner {
+  background: var(--color-surface-raised);
+  border-left: 1px solid var(--color-border-default);
+  border-top: 1px solid var(--color-border-default);
+}
+
+/* Selection — inverted per theme */
+::selection {
+  background: #0a0a0a;
+  color: #ffffff;
+}
+.dark ::selection {
+  background: #fafafa;
+  color: #09090b;
+}

@@ -1,0 +1,40 @@
+# secrets — root .env is centralized, never commit it
+.env
+!.env.example
+*.local
+
+# node
+node_modules/
+.next/
+.vercel/
+dist/
+build/
+*.tsbuildinfo
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# pipeline outputs
+exports/*.csv
+exports/*.json
+leadgen/exports/*.csv
+leadgen/exports/*.json
+
+# prisma generated client
+src/generated/prisma
+dashboard/src/generated/prisma
+
+# postgres data (docker volume mount leftovers)
+pgdata/
+
+# local backups / archives
+*.zip
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*

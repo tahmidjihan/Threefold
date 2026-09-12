@@ -1,0 +1,17 @@
+{
+  "name": "threefold",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Threefold — UK leadgen + dashboard + outbound. Free-stack, open-source layout.",
+  "scripts": {
+    "install:all": "./install.sh",
+    "dev:dashboard": "./run.sh dashboard",
+    "dev:backend": "./run.sh backend",
+    "run:leadgen": "./run.sh leadgen",
+    "run:outbound": "./run.sh outbound",
+    "ports": "./run.sh ports"
+  },
+  "workspaces": [
+    "dashboard"
+  ]
+}

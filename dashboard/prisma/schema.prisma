@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Lead {
+  id               String    @id
+  businessName     String    @map("business_name")
+  phoneNumber      String?   @map("phone_number")
+  email            String?
+  websiteUrl       String?   @map("website_url")
+  hasWebsite       Boolean   @default(false) @map("has_website")
+  auditScore       Int?      @map("audit_score")
+  status           String    @default("NEW")
+  source           String?
+  auditBreakdown   Json?     @map("audit_breakdown")
+  city             String?
+  country          String?   @default("GB")
+  postcode         String?
+  address          String?
+  category         String?
+  lat              Float?
+  lon              Float?
+  sequenceStage    Int       @default(0) @map("sequence_stage")
+  sequencePaused   Boolean   @default(false) @map("sequence_paused")
+  sentFromAccount  String?   @map("sent_from_account")
+  lastContactedAt  DateTime? @map("last_contacted_at")
+  nextOutreachAt   DateTime? @map("next_outreach_at")
+  lastEmailSubject String?   @map("last_email_subject")
+  lastEmailBody    String?   @map("last_email_body") @db.Text
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  replies  Reply[]
+  outbound OutboundMessage[]
+
+  @@index([city])
+  @@index([country])
+  @@index([createdAt])
+  @@map("leads")
+}
+
+model LeadGeneration {
+  id            String   @id @default(cuid())
+  country       String   @default("GB")
+  city          String
+  area          String?
+  quantity      Int
+  categories    String[]
+  minAuditScore Int      @default(30) @map("min_audit_score")
+  status        String   @default("COMPLETED")
+  found         Int      @default(0)
+  inserted      Int      @default(0)
+  error         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("lead_generations")
+}
+
+model Reply {
+  id           String   @id @default(cuid())
+  leadId       String?  @map("lead_id")
+  lead         Lead?    @relation(fields: [leadId], references: [id])
+  leadEmail    String   @map("lead_email")
+  businessName String   @map("business_name")
+  replySubject String   @map("reply_subject")
+  replyBody    String   @map("reply_body") @db.Text
+  receivedAt   DateTime @map("received_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("replies")
+}
+
+model OutboundMessage {
+  id            String   @id
+  leadId        String?  @map("lead_id")
+  lead          Lead?    @relation(fields: [leadId], references: [id])
+  leadEmail     String   @map("lead_email")
+  businessName  String   @map("business_name")
+  subject       String
+  body          String   @db.Text
+  fromAccount   String?  @map("from_account")
+  sequenceStage Int      @default(0) @map("sequence_stage")
+  status        String   @default("SENT")
+  demo          Boolean  @default(false)
+  sentAt        DateTime @map("sent_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([sentAt])
+  @@map("outbound_messages")
+}
