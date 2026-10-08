@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: leadgen
+      POSTGRES_PASSWORD: leadgen
+      POSTGRES_DB: leadgen
+    ports:
+      - "${LEADGEN_DB_PORT:-4321}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leadgen"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: ../.env
+        required: false
+      - path: .env
+        required: false
+    environment:
+      # Ensure app talks to the compose db by default; override via root .env LEADGEN_DATABASE_URL for Neon
+      DATABASE_URL: ${LEADGEN_DATABASE_URL:-postgresql://leadgen:leadgen@db:5432/leadgen}
+    volumes:
+      - ./exports:/app/exports
+      - ./sql:/app/sql
+    # Run once; for scheduling use cron sidecar or `docker compose run app` from host crontab / GH Actions
+    command: python -m pipeline.run_daily
+
+  # Optional: run on a schedule inside docker (every day 08:00 UTC). Alternative to GitHub Actions cron.
+  scheduler:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: ../.env
+        required: false
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${LEADGEN_DATABASE_URL:-postgresql://leadgen:leadgen@db:5432/leadgen}
+    volumes:
+      - ./exports:/app/exports
+    entrypoint: /bin/sh
+    command: -c "while true; do python -m pipeline.run_daily; echo '--- sleep 24h ---'; sleep 86400; done"
+    profiles: ["scheduler"]
+
+volumes:
+  pgdata:
