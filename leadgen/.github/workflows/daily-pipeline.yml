@@ -20,7 +20,6 @@ jobs:
       - name: Run pipeline (docker)
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          SALESITERATE_DATABASE_URL: ${{ secrets.SALESITERATE_DATABASE_URL }}
           TARGET_AREAS: ${{ vars.TARGET_AREAS }}
           TARGET_TAGS: ${{ vars.TARGET_TAGS }}
           MAX_LEADS_PER_AREA: ${{ vars.MAX_LEADS_PER_AREA }}
@@ -28,7 +27,6 @@ jobs:
         run: |
           docker run --rm \
             -e DATABASE_URL \
-            -e SALESITERATE_DATABASE_URL \
             -e TARGET_AREAS \
             -e TARGET_TAGS \
             -e MAX_LEADS_PER_AREA \
