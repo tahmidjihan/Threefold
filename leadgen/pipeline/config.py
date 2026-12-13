@@ -47,9 +47,8 @@ def _int(name: str, default: int) -> int:
 
 DATABASE_URL = (
     os.environ.get("LEADGEN_DATABASE_URL")
-    or os.environ.get("DATABASE_URL", "postgresql://leadgen:leadgen@localhost:4321/leadgen")
+    or os.environ.get("DATABASE_URL", "postgresql://leadgen:leadgen@localhost:5432/leadgen")
 )
-SALESITERATE_DATABASE_URL = os.environ.get("SALESITERATE_DATABASE_URL", "").strip()
 
 TARGET_AREAS = _list_areas("TARGET_AREAS") or ["London, UK"]
 TARGET_BBOX = os.environ.get("TARGET_BBOX", "").strip()  # south,west,north,east
@@ -72,5 +71,4 @@ CHAIN_BLOCKLIST = [s.lower() for s in _list("CHAIN_BLOCKLIST")] or [
     "mydentist", "bupa dental", "aspen dental", "heartland", "pacific dental"
 ]
 
-# UK postcodes pattern (loose)
 UK_POSTCODE_PREFIXES = None  # reserved for future filtering
