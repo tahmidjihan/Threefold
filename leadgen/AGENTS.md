@@ -7,7 +7,7 @@ Targets **UK only** (`TARGET_AREAS` like `London, UK` via Nominatim + Overpass).
 - **Discovery:** OSM Overpass API (`amenity=dentist`, `healthcare=dentist`, plus broader `shop=hairdresser/beauty` etc.) → backfill missing websites via DuckDuckGo `ddgs` (free, no key, handles CAPTCHAs).
 - **Diagnosis:** Wayback CDX + RDAP (free, unlimited) + site crawl → `audit_score 0-100` (higher = staler).
 - **Email:** site crawl (`/` + `/contact` + `/about`) regex + `[at]/[dot]` deobfuscation.
-- **Storage:** Postgres (docker-compose `db` or Neon free tier via `DATABASE_URL`). Schema `sql/schema.sql`. Optionally mirrors into SalesIterate's shared DB via `SALESITERATE_DATABASE_URL`.
+- **Storage:** Postgres (single `DATABASE_URL`, same as dashboard/Prisma). Schema `sql/schema.sql`.
 - **Runtime:** Docker + docker-compose (primary), GitHub Actions builds same image.
 - **Outreach:** SalesIterate (`../SalesIterate`) — `sync.py` inserts into its `leads` table (`status=NEW`).
 

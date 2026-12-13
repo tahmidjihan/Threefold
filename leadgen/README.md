@@ -6,7 +6,7 @@ UK-only dental & small-biz lead pipeline. Finds businesses with stale/missing we
 1. **Discover** `pipeline/discover.py` — geocode `TARGET_AREAS` via **Nominatim** (free, 1 req/s) → query **OSM Overpass** for `amenity=dentist`, `healthcare=dentist` + broader `shop=hairdresser/beauty` etc. → backfill missing `website` via **DuckDuckGo `ddgs`** (free, no key, handles CAPTCHAs).
 2. **Diagnose** `pipeline/diagnose.py` — **Wayback CDX** + **RDAP** + site crawl → `audit_score 0-100` (higher = weaker/older site). No rating gate; broader ICP qualifies at `MIN_AUDIT_SCORE=30`, chain blocklist filters corporates.
 3. **Find email** `pipeline/find_email.py` — crawl `/` + `/contact` + `/about`, regex + `[at]/[dot]` deobfuscation, filter js/css false-positives.
-4. **Sync** `pipeline/sync.py` — write `exports/leads_<date>.csv/json` + `manual_check` + optionally `INSERT` directly into SalesIterate's `leads` table (`status=NEW`) if `SALESITERATE_DATABASE_URL` set.
+4. **Sync** `pipeline/sync.py` — write `exports/leads_<date>.csv/json` + `manual_check` (all using the single `DATABASE_URL`).
 
 Data is fully free: OSM (ODbL), Nominatim, Overpass, Wayback, RDAP, `ddgs`, `requests`/`beautifulsoup4`.
 
@@ -40,8 +40,7 @@ python -m pipeline.run_daily
 
 | Var | Default | Notes |
 |-----|---------|-------|
-| `DATABASE_URL` | `postgresql://leadgen:leadgen@db:5432/leadgen` | Local compose or Neon free tier |
-| `SALESITERATE_DATABASE_URL` | _(empty)_ | Set to SalesIterate's `DATABASE_URL` to auto-insert into its `leads` table |
+| `DATABASE_URL` | `postgresql://leadgen:leadgen@db:5432/leadgen` | Single DB URL (same as dashboard/Prisma). Local compose or Neon free tier |
 | `TARGET_AREAS` | `London, UK` | Comma-separated, geocoded via Nominatim |
 | `TARGET_TAGS` | `amenity=dentist,healthcare=dentist,shop=beauty,shop=hairdresser,amenity=cafe` | OSM tags to hunt |
 | `MAX_LEADS_PER_AREA` | `80` | Per-area Overpass cap |
@@ -49,7 +48,7 @@ python -m pipeline.run_daily
 
 ## GitHub Actions
 
-Workflow `.github/workflows/daily-pipeline.yml` builds the same Docker image and runs it on a daily cron (08:00 UTC). No Python setup action needed. Set repo Secrets: `DATABASE_URL`, `SALESITERATE_DATABASE_URL` and Vars: `TARGET_AREAS`.
+Workflow `.github/workflows/daily-pipeline.yml` builds the same Docker image and runs it on a daily cron (08:00 UTC). No Python setup action needed. Set repo Secrets: `DATABASE_URL` and Vars: `TARGET_AREAS`.
 
 ## Storage
 

@@ -20,7 +20,7 @@ outbound/
 ```
 
 ## How it will connect
-- Reads `SALESITERATE_DATABASE_URL` (same Neon as `dashboard`) or shared `backend` Postgres
+- Reads the same `DATABASE_URL` as `dashboard` (single shared Postgres)
 - Optionally consumes `leadgen/exports/*.csv` as fallback
 
 ## Next
