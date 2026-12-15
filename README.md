@@ -21,7 +21,13 @@ Threefold/
 ## Quickstart
 
 ```bash
-cp .env.example .env   # or let install.sh do it; set DATABASE_URL
+cp .env.example .env   # set DATABASE_URL (managed Postgres, e.g. Neon)
+./run.sh up            # one command: install deps if needed, run leadgen, start dashboard
+```
+
+Or run pieces individually:
+
+```bash
 ./install.sh           # install dependencies for every service
 ./run.sh leadgen       # run one pipeline pass (worker, no port)
 ./run.sh dashboard     # start UI → http://localhost:3007
