@@ -262,24 +262,6 @@ export default function ApiReferencePage() {
 
         <Endpoint
           method="POST"
-          path="/api/outbound/demo"
-          who="You, from the Outbound page"
-          when="Clicking 'Seed demo data' while outbound is unbuilt"
-          goal="Generates demo outbound messages from collected leads so the log and graph have something to show"
-          response={`200 OK
-{
-  "success": true,
-  "message": "12 demo outbound messages + 6 demo replies seeded",
-  "data": {
-    "created": 12,
-    "replies_created": 6,
-    "total_outbound": 12
-  }
-}`}
-        />
-
-        <Endpoint
-          method="POST"
           path="/api/inbox/reply"
           who="Inbound email reader"
           when="When a prospect replies to an outbound email"

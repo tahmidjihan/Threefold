@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { FlaskConical, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { OutboundStatusBadge } from "@/components/OutboundStatusBadge";
-import { SeedDemoButton } from "@/components/SeedDemoButton";
 
 export default async function OutboundPage() {
   const result = await safeQuery(() =>
@@ -30,8 +29,7 @@ export default async function OutboundPage() {
             Outbound
           </h1>
           <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#737373] dark:text-zinc-500">
-            Every message readers from this dashboard. Right now the log runs on
-            demo data — real SMTP sending lands here too once wired.
+            Outbound messages from the backend. Real SMTP sending will land here when wired.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -44,24 +42,11 @@ export default async function OutboundPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#0a0a0a] bg-white p-3 shadow-[2px_2px_0px_0px_#0a0a0a] dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-[2px_2px_0px_0px_#27272a]">
-        <div className="flex items-center gap-2.5">
-          <FlaskConical className="size-4 text-[#737373] dark:text-zinc-500" aria-hidden />
-          <p className="text-xs leading-relaxed text-[#525252] dark:text-zinc-400">
-            Outbound is in <span className="font-semibold">demo mode</span> —
-            no real emails are sent. Seed the log from your collected leads to
-            see how it looks.
-          </p>
-        </div>
-        <SeedDemoButton />
-      </div>
-
       {messages.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 border border-dashed border-[#0a0a0a] bg-white p-10 text-center dark:border-zinc-700 dark:bg-zinc-900">
           <Send className="size-6 text-[#737373] dark:text-zinc-500" aria-hidden />
           <p className="text-sm text-[#737373] dark:text-zinc-500">
-            No outbound messages yet. Add a bucket of demo messages to preview
-            the log.
+            No outbound messages yet. Messages from the backend will appear here.
           </p>
         </div>
       ) : (
@@ -95,11 +80,6 @@ export default async function OutboundPage() {
                       ) : (
                         <span className="font-medium text-[#0a0a0a] dark:text-zinc-100">
                           {msg.businessName}
-                        </span>
-                      )}
-                      {msg.demo && (
-                        <span className="ml-2 border border-[#0a0a0a] bg-[#fafafa] px-1 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-[#737373] uppercase dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-500">
-                          Demo
                         </span>
                       )}
                     </td>
