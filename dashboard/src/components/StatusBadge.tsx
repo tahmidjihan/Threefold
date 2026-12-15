@@ -8,6 +8,12 @@ const STATUS_STYLES: Record<string, string> = {
     "border-[#0a0a0a] bg-[#fffbeb] text-[#92400e] dark:border-zinc-700 dark:bg-amber-950/30 dark:text-amber-300",
   IN_SEQUENCE:
     "border-[#0a0a0a] bg-[#f0fdfa] text-[#115e59] dark:border-zinc-700 dark:bg-teal-950/30 dark:text-teal-300",
+  REACHED:
+    "border-[#0a0a0a] bg-[#eff6ff] text-[#1d4ed8] dark:border-zinc-700 dark:bg-blue-950/30 dark:text-blue-300",
+  DECLINED:
+    "border-[#0a0a0a] bg-[#fef2f2] text-[#b91c1c] dark:border-zinc-700 dark:bg-red-950/30 dark:text-red-300",
+  SUCCESS:
+    "border-[#0a0a0a] bg-[#ecfdf5] text-[#047857] dark:border-zinc-700 dark:bg-emerald-950/30 dark:text-emerald-300",
   REPLIED:
     "border-[#0a0a0a] bg-[#0a0a0a] text-white dark:border-zinc-100 dark:bg-white dark:text-black",
   UNMATCHED:

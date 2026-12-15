@@ -4,13 +4,15 @@ import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { StatusBadge } from "@/components/StatusBadge";
 
+const EXCLUDED_FROM_QUEUE = ["REPLIED", "REACHED", "DECLINED", "SUCCESS"];
+
 export default async function PendingQueuePage() {
   const now = new Date();
 
   const result = await safeQuery(() =>
     prisma.lead.findMany({
       where: {
-        status: { not: "REPLIED" },
+        status: { notIn: EXCLUDED_FROM_QUEUE },
         sequencePaused: false,
         OR: [{ nextOutreachAt: null }, { nextOutreachAt: { lte: now } }],
       },

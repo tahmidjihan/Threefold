@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { StatusBadge } from "@/components/StatusBadge";
+import { LeadStatusActions } from "@/components/LeadStatusActions";
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -55,16 +56,21 @@ export default async function LeadDetailPage({
         Back to leads
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-[#0a0a0a] bg-white p-4 shadow-[2px_2px_0px_0px_#0a0a0a] dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-[2px_2px_0px_0px_#27272a]">
-        <div>
-          <h1 className="text-[20px] font-semibold tracking-tight text-[#0a0a0a] sm:text-[24px] dark:text-zinc-50">
-            {lead.businessName}
-          </h1>
-          <p className="mt-1 border border-[#0a0a0a] bg-[#fafafa] px-1.5 py-0.5 font-mono text-[11px] text-[#525252] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
-            {lead.id}
-          </p>
+      <div className="flex flex-col gap-4 border border-[#0a0a0a] bg-white p-4 shadow-[2px_2px_0px_0px_#0a0a0a] dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-[2px_2px_0px_0px_#27272a]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-[20px] font-semibold tracking-tight text-[#0a0a0a] sm:text-[24px] dark:text-zinc-50">
+              {lead.businessName}
+            </h1>
+            <p className="mt-1 border border-[#0a0a0a] bg-[#fafafa] px-1.5 py-0.5 font-mono text-[11px] text-[#525252] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+              {lead.id}
+            </p>
+          </div>
+          <StatusBadge status={lead.status} />
         </div>
-        <StatusBadge status={lead.status} />
+        <div className="border-t border-[#e5e5e5] pt-3 dark:border-zinc-800">
+          <LeadStatusActions leadId={lead.id} currentStatus={lead.status} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">

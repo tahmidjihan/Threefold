@@ -5,34 +5,102 @@ import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { StatusBadge } from "@/components/StatusBadge";
 import { GenerateLeadsForm } from "@/components/GenerateLeadsForm";
+import { FLAGGED_LEAD_STATUSES } from "@/lib/leadStatus";
 
-export default async function LeadsPage() {
+type LeadsTab = "leads" | "reached" | "declined" | "success";
+
+const TABS: { key: LeadsTab; label: string }[] = [
+  { key: "leads", label: "Leads" },
+  { key: "reached", label: "Reached" },
+  { key: "declined", label: "Declined" },
+  { key: "success", label: "Success" },
+];
+
+function whereForTab(tab: LeadsTab) {
+  if (tab === "reached") return { status: "REACHED" as const };
+  if (tab === "declined") return { status: "DECLINED" as const };
+  if (tab === "success") return { status: "SUCCESS" as const };
+  // "Leads" tab: only leads not reached or flagged by any kind.
+  return { status: { notIn: [...FLAGGED_LEAD_STATUSES] } };
+}
+
+export default async function LeadsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab: rawTab } = await searchParams;
+  const tab: LeadsTab = TABS.some((t) => t.key === rawTab)
+    ? (rawTab as LeadsTab)
+    : "leads";
+
+  const where = whereForTab(tab);
+
   const result = await safeQuery(() =>
-    prisma.lead.findMany({ orderBy: { createdAt: "desc" } }),
+    Promise.all([
+      prisma.lead.findMany({ where, orderBy: { createdAt: "desc" } }),
+      prisma.lead.count({ where: { status: { notIn: [...FLAGGED_LEAD_STATUSES] } } }),
+      prisma.lead.count({ where: { status: "REACHED" } }),
+      prisma.lead.count({ where: { status: "DECLINED" } }),
+      prisma.lead.count({ where: { status: "SUCCESS" } }),
+    ]),
   );
 
   if (!result.ok) {
     return <DbErrorNotice message={result.error} />;
   }
 
-  const leads = result.data;
+  const [leads, leadsCount, reachedCount, declinedCount, successCount] = result.data;
+  const counts: Record<LeadsTab, number> = {
+    leads: leadsCount,
+    reached: reachedCount,
+    declined: declinedCount,
+    success: successCount,
+  };
 
   return (
     <div className="flex flex-col gap-4">
       <GenerateLeadsForm />
 
-      <div className="flex items-end justify-between gap-4 border-b border-[#0a0a0a] pb-4 dark:border-zinc-700">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#0a0a0a] pb-4 dark:border-zinc-700">
         <div>
           <h1 className="text-[24px] font-semibold tracking-tight text-[#0a0a0a] dark:text-zinc-50">
             Leads
           </h1>
           <p className="mt-1 text-xs text-[#737373] dark:text-zinc-500">
-            Every lead, newest first · no pagination · finite table inside frame
+            {tab === "leads"
+              ? "Unflagged leads only — not reached or flagged."
+              : `${TABS.find((t) => t.key === tab)?.label ?? ""} leads.`}
           </p>
         </div>
         <span className="border border-[#0a0a0a] bg-white px-2.5 py-1 text-xs font-semibold text-[#0a0a0a] shadow-[2px_2px_0px_0px_#0a0a0a] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-[2px_2px_0px_0px_#27272a]">
-          {leads.length} total
+          {leads.length} shown
         </span>
+      </div>
+
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Lead status tabs">
+        {TABS.map((t) => {
+          const active = t.key === tab;
+          const href = t.key === "leads" ? "/leads" : `/leads?tab=${t.key}`;
+          return (
+            <Link
+              key={t.key}
+              href={href}
+              role="tab"
+              aria-selected={active}
+              className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs font-semibold transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0a0a0a] ${
+                active
+                  ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-[2px_2px_0px_0px_#0a0a0a] dark:border-zinc-100 dark:bg-white dark:text-black dark:shadow-[2px_2px_0px_0px_#27272a]"
+                  : "border-[#0a0a0a] bg-white text-[#0a0a0a] shadow-[2px_2px_0px_0px_#0a0a0a] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_#0a0a0a] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:shadow-[2px_2px_0px_0px_#27272a]"
+              }`}
+            >
+              <span>{t.label}</span>
+              <span className={`border px-1.5 py-0 text-[10px] ${active ? "border-white/30 text-white dark:border-black/20 dark:text-black" : "border-[#0a0a0a] text-[#525252] dark:border-zinc-700 dark:text-zinc-400"}`}>
+                {counts[t.key]}
+              </span>
+            </Link>
+          );
+        })}
       </div>
 
       <div className="overflow-hidden border border-[#0a0a0a] bg-white shadow-[2px_2px_0px_0px_#0a0a0a] dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-[2px_2px_0px_0px_#27272a]">
@@ -120,11 +188,9 @@ export default async function LeadsPage() {
                     colSpan={8}
                     className="px-4 py-10 text-center text-sm text-[#737373] dark:text-zinc-500"
                   >
-                    No leads yet. They&apos;ll show up here as soon as{" "}
-                    <code className="border border-[#0a0a0a] bg-[#fafafa] px-1 py-0.5 font-mono text-xs font-medium text-[#0a0a0a] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">
-                      POST /api/leads
-                    </code>{" "}
-                    is called.
+                    {tab === "leads"
+                      ? "No unflagged leads. New leads from the backend will appear here."
+                      : `No ${tab} leads yet.`}
                   </td>
                 </tr>
               )}
