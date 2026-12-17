@@ -5,7 +5,10 @@ import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { StatusBadge } from "@/components/StatusBadge";
 import { GenerateLeadsForm } from "@/components/GenerateLeadsForm";
+import { AddLeadForm } from "@/components/AddLeadForm";
 import { FLAGGED_LEAD_STATUSES } from "@/lib/leadStatus";
+
+export const dynamic = "force-dynamic";
 
 type LeadsTab = "leads" | "reached" | "declined" | "success";
 
@@ -61,6 +64,7 @@ export default async function LeadsPage({
   return (
     <div className="flex flex-col gap-4">
       <GenerateLeadsForm />
+      <AddLeadForm />
 
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#0a0a0a] pb-4 dark:border-zinc-700">
         <div>
