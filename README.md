@@ -76,6 +76,22 @@ All configuration lives in root `.env` (see `.env.example`):
 - **dashboard**: active Next.js + Prisma management UI.
 - **backend / outbound**: placeholders, not built yet (see their READMEs).
 
+## Deploy frontend (Vercel)
+
+The dashboard is a Next.js app (UI + API routes) and can be hosted on Vercel. The Python `leadgen/` worker stays separate (run locally/cron), but the hosted dashboard can still:
+- view all leads/data from the database
+- flag leads as **Reached / Declined / Success** (tabs)
+- add new leads manually
+- generate leads live via the built-in OSM generator (`/api/leads/generate`)
+
+**Vercel setup**
+1. Import the repo in Vercel.
+2. Set **Root Directory** to `dashboard`.
+3. Add env var: `DATABASE_URL` (your managed Postgres/Neon URL).
+4. Deploy (build runs `prisma generate && next build`).
+
+If you deploy from repo root instead, `vercel.json` is included, but Root Directory = `dashboard` is the recommended setup.
+
 ## Notes
 
 - See `CHANGES.md` for the reorg/delta log.
