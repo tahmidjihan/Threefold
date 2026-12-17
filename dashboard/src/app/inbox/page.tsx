@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 
+export const dynamic = "force-dynamic";
+
 export default async function InboxPage() {
   const result = await safeQuery(() =>
     prisma.reply.findMany({

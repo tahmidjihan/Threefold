@@ -7,6 +7,8 @@ import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LeadStatusActions } from "@/components/LeadStatusActions";
 
+export const dynamic = "force-dynamic";
+
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="border border-[#e5e5e5] bg-[#fafafa] px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800">

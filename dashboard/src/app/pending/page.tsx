@@ -4,6 +4,8 @@ import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { StatusBadge } from "@/components/StatusBadge";
 
+export const dynamic = "force-dynamic";
+
 const EXCLUDED_FROM_QUEUE = ["REPLIED", "REACHED", "DECLINED", "SUCCESS"];
 
 export default async function PendingQueuePage() {

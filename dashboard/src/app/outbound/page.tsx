@@ -5,6 +5,8 @@ import { safeQuery } from "@/lib/safeQuery";
 import { DbErrorNotice } from "@/components/DbErrorNotice";
 import { OutboundStatusBadge } from "@/components/OutboundStatusBadge";
 
+export const dynamic = "force-dynamic";
+
 export default async function OutboundPage() {
   const result = await safeQuery(() =>
     prisma.outboundMessage.findMany({

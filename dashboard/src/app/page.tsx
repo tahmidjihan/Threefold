@@ -9,6 +9,8 @@ import { DualLineChart } from "@/components/DualLineChart";
 import { StatusBadge } from "@/components/StatusBadge";
 import { outboundStatusLabel } from "@/lib/outbound";
 
+export const dynamic = "force-dynamic";
+
 const NEEDS_PITCH_STATUSES = new Set([
   "NEEDS_REDESIGN_PITCH",
   "NEEDS_SITE_PITCH",
